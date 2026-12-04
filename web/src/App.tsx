@@ -131,8 +131,8 @@ export function App() {
     <main>
       <h1>deploy-hub</h1>
       <p className="lede">
-        One release, three environments, one approval. These are real runs of the Go and Temporal workflow,
-        recorded and played back here. Step through them.
+        One release, three environments, one approval. These are recorded runs of the Go and Temporal workflow
+        (Argo CD is simulated). Step through them.
       </p>
       {api && id ? (
         <Live api={api} id={id} />
