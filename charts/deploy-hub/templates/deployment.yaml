@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels: {app: {{ .Release.Name }}}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: {app: {{ .Release.Name }}}
+  template:
+    metadata:
+      labels: {app: {{ .Release.Name }}}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: hubd
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          ports: [{name: http, containerPort: 8088}]
+          env:
+            - {name: TEMPORAL_ADDR, value: {{ .Values.temporalAddress | quote }}}
+            - {name: ARGOCD_URL, value: {{ .Values.argocdURL | quote }}}
+            - {name: REPO_DIR, value: /repo}
+            - {name: OVERLAYS, value: {{ .Values.repo.overlays | quote }}}
+            - {name: ARGOCD_APP_FORMAT, value: {{ .Values.appFormat | quote }}}
+            - name: HUB_TOKEN
+              valueFrom: {secretKeyRef: {name: {{ .Values.existingSecret }}, key: HUB_TOKEN}}
+            - name: ARGOCD_TOKEN
+              valueFrom: {secretKeyRef: {name: {{ .Values.existingSecret }}, key: ARGOCD_TOKEN}}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: repo, mountPath: /repo}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: repo
+          persistentVolumeClaim: {claimName: {{ .Values.repo.claimName }}}
+        - {name: tmp, emptyDir: {}}

@@ -1,0 +1,39 @@
+:root { --ink:#1b2430; --mute:#5b6675; --line:#d9dee5; --bg:#f6f7f9; --ok:#1f7a4d; --bad:#b3261e; --wait:#a15c00; --run:#1d5fc9; }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+main { max-width: 860px; margin: 0 auto; padding: 32px 20px 56px; }
+h1 { margin:0 0 4px; font-size: 28px; }
+h2 { margin: 24px 0 4px; font-size: 20px; }
+.lede, .about { color: var(--mute); margin: 0 0 16px; }
+nav { display:flex; flex-wrap:wrap; gap:8px; margin: 8px 0; }
+button { font: inherit; padding: 6px 12px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+button.on { background: var(--ink); color:#fff; border-color: var(--ink); }
+button:disabled { opacity:.45; cursor:default; }
+.lanes { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin: 12px 0; }
+.lane { background:#fff; border:2px solid var(--line); border-radius:10px; padding:14px; text-align:center; transition: border-color .2s; }
+.lane .stage { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); }
+.lane .tag { font: 600 28px ui-monospace, monospace; }
+.lane .phase { font-size:14px; color:var(--mute); }
+.lane.healthy { border-color: var(--ok); }
+.lane.healthy .phase { color: var(--ok); }
+.lane.deploying, .lane.synced, .lane.waiting { border-color: var(--run); }
+.lane.approval { border-color: var(--wait); }
+.lane.failed, .lane.rolled_back { border-color: var(--bad); }
+.lane.failed .phase, .lane.rolled_back .phase { color: var(--bad); }
+.controls { display:flex; gap:8px; align-items:center; margin: 8px 0; }
+.count { color: var(--mute); font-size:14px; }
+.log { list-style: none; padding:0; margin: 8px 0; background:#fff; border:1px solid var(--line); border-radius:8px; }
+.log li { padding: 6px 12px; border-bottom:1px solid var(--line); color:#9aa4b2; font: 14px ui-monospace, monospace; cursor:pointer; }
+.log li:last-child { border-bottom:0; }
+.log li.seen { color: var(--ink); }
+.log li.seen.failed, .log li.seen.rolled_back { color: var(--bad); }
+.log li.seen.healthy { color: var(--ok); }
+.log li.seen.waiting_approval { color: var(--wait); }
+.result { margin-top: 12px; }
+.result.succeeded b { color: var(--ok); }
+.result.rolled_back b, .err { color: var(--bad); }
+.approve { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.approve input { font: inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
+footer { margin-top: 40px; font-size:14px; }
+a { color: var(--run); }
+@media (max-width: 560px) { .lanes { grid-template-columns: 1fr; } }

@@ -1,0 +1,28 @@
+# One Application per stage. There is no automated sync on purpose: deploy-hub
+# changes the tag in git, then asks Argo CD to sync and waits for Healthy.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: hello
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - stage: dev
+          - stage: staging
+          - stage: prod
+  template:
+    metadata:
+      name: 'hello-{{stage}}'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/gerardrecinto/deploy-hub
+        targetRevision: main
+        path: 'deploy/overlays/{{stage}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'hello-{{stage}}'
+      syncPolicy:
+        syncOptions: [CreateNamespace=false]

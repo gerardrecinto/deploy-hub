@@ -1,0 +1,21 @@
+image:
+  repository: ghcr.io/gerardrecinto/deploy-hub
+  tag: ""            # defaults to the chart appVersion
+replicaCount: 1
+
+# Where Temporal and Argo CD are.
+temporalAddress: temporal-frontend.temporal:7233
+argocdURL: https://argocd-server.argocd
+
+# Secret with HUB_TOKEN and ARGOCD_TOKEN. Create it yourself; the chart never holds secret values.
+existingSecret: deploy-hub
+
+# The git checkout of the overlays. Mounted from a PVC that a git-sync sidecar or init job fills.
+repo:
+  claimName: deploy-hub-repo
+  overlays: deploy/overlays
+appFormat: "hello-%s"   # Argo CD application name per stage
+
+resources:
+  requests: {cpu: 50m, memory: 64Mi}
+  limits: {memory: 256Mi}

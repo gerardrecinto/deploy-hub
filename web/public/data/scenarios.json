@@ -1,0 +1,334 @@
+[
+  {
+    "name": "happy",
+    "title": "Promote with approval",
+    "about": "dev and staging go out on their own. Prod waits for a person, then goes.",
+    "tagsAfter": {
+      "dev": "v2",
+      "prod": "v2",
+      "staging": "v2"
+    },
+    "status": {
+      "state": "succeeded",
+      "stage": "",
+      "events": [
+        {
+          "stage": "dev",
+          "action": "bumped",
+          "detail": "v1 -\u003e v2"
+        },
+        {
+          "stage": "dev",
+          "action": "synced"
+        },
+        {
+          "stage": "dev",
+          "action": "healthy",
+          "detail": "Healthy"
+        },
+        {
+          "stage": "staging",
+          "action": "bumped",
+          "detail": "v1 -\u003e v2"
+        },
+        {
+          "stage": "staging",
+          "action": "synced"
+        },
+        {
+          "stage": "staging",
+          "action": "healthy",
+          "detail": "Healthy"
+        },
+        {
+          "stage": "prod",
+          "action": "waiting_approval"
+        },
+        {
+          "stage": "prod",
+          "action": "approved",
+          "detail": "gerard"
+        },
+        {
+          "stage": "prod",
+          "action": "bumped",
+          "detail": "v1 -\u003e v2"
+        },
+        {
+          "stage": "prod",
+          "action": "synced"
+        },
+        {
+          "stage": "prod",
+          "action": "healthy",
+          "detail": "Healthy"
+        }
+      ]
+    }
+  },
+  {
+    "name": "slow",
+    "title": "Slow rollout, still fine",
+    "about": "dev stays Progressing for three polls, then turns Healthy. The workflow keeps polling on a timer.",
+    "tagsAfter": {
+      "dev": "v2",
+      "prod": "v2",
+      "staging": "v2"
+    },
+    "status": {
+      "state": "succeeded",
+      "stage": "",
+      "events": [
+        {
+          "stage": "dev",
+          "action": "bumped",
+          "detail": "v1 -\u003e v2"
+        },
+        {
+          "stage": "dev",
+          "action": "synced"
+        },
+        {
+          "stage": "dev",
+          "action": "waiting",
+          "detail": "Progressing"
+        },
+        {
+          "stage": "dev",
+          "action": "waiting",
+          "detail": "Progressing"
+        },
+        {
+          "stage": "dev",
+          "action": "waiting",
+          "detail": "Progressing"
+        },
+        {
+          "stage": "dev",
+          "action": "healthy",
+          "detail": "Healthy"
+        },
+        {
+          "stage": "staging",
+          "action": "bumped",
+          "detail": "v1 -\u003e v2"
+        },
+        {
+          "stage": "staging",
+          "action": "synced"
+        },
+        {
+          "stage": "staging",
+          "action": "healthy",
+          "detail": "Healthy"
+        },
+        {
+          "stage": "prod",
+          "action": "waiting_approval"
+        },
+        {
+          "stage": "prod",
+          "action": "approved",
+          "detail": "gerard"
+        },
+        {
+          "stage": "prod",
+          "action": "bumped",
+          "detail": "v1 -\u003e v2"
+        },
+        {
+          "stage": "prod",
+          "action": "synced"
+        },
+        {
+          "stage": "prod",
+          "action": "healthy",
+          "detail": "Healthy"
+        }
+      ]
+    }
+  },
+  {
+    "name": "degraded",
+    "title": "Staging goes Degraded",
+    "about": "Staging comes up Degraded. Staging and dev are rolled back, newest first. Prod is never touched.",
+    "tagsAfter": {
+      "dev": "v1",
+      "prod": "v1",
+      "staging": "v1"
+    },
+    "status": {
+      "state": "rolled_back",
+      "stage": "",
+      "reason": "staging is Degraded",
+      "events": [
+        {
+          "stage": "dev",
+          "action": "bumped",
+          "detail": "v1 -\u003e v2"
+        },
+        {
+          "stage": "dev",
+          "action": "synced"
+        },
+        {
+          "stage": "dev",
+          "action": "healthy",
+          "detail": "Healthy"
+        },
+        {
+          "stage": "staging",
+          "action": "bumped",
+          "detail": "v1 -\u003e v2"
+        },
+        {
+          "stage": "staging",
+          "action": "synced"
+        },
+        {
+          "stage": "staging",
+          "action": "failed",
+          "detail": "staging is Degraded"
+        },
+        {
+          "stage": "staging",
+          "action": "rolled_back",
+          "detail": "tag v1"
+        },
+        {
+          "stage": "dev",
+          "action": "rolled_back",
+          "detail": "tag v1"
+        }
+      ]
+    }
+  },
+  {
+    "name": "rejected",
+    "title": "Approver says no",
+    "about": "Everything before prod is healthy, then the approver rejects. The earlier stages go back to the old tag.",
+    "tagsAfter": {
+      "dev": "v1",
+      "prod": "v1",
+      "staging": "v1"
+    },
+    "status": {
+      "state": "rolled_back",
+      "stage": "",
+      "reason": "rejected by sam",
+      "events": [
+        {
+          "stage": "dev",
+          "action": "bumped",
+          "detail": "v1 -\u003e v2"
+        },
+        {
+          "stage": "dev",
+          "action": "synced"
+        },
+        {
+          "stage": "dev",
+          "action": "healthy",
+          "detail": "Healthy"
+        },
+        {
+          "stage": "staging",
+          "action": "bumped",
+          "detail": "v1 -\u003e v2"
+        },
+        {
+          "stage": "staging",
+          "action": "synced"
+        },
+        {
+          "stage": "staging",
+          "action": "healthy",
+          "detail": "Healthy"
+        },
+        {
+          "stage": "prod",
+          "action": "waiting_approval"
+        },
+        {
+          "stage": "prod",
+          "action": "failed",
+          "detail": "rejected by sam"
+        },
+        {
+          "stage": "staging",
+          "action": "rolled_back",
+          "detail": "tag v1"
+        },
+        {
+          "stage": "dev",
+          "action": "rolled_back",
+          "detail": "tag v1"
+        }
+      ]
+    }
+  },
+  {
+    "name": "timeout",
+    "title": "Nobody answers",
+    "about": "The approval timer runs out after an hour. The release unwinds instead of waiting forever.",
+    "tagsAfter": {
+      "dev": "v1",
+      "prod": "v1",
+      "staging": "v1"
+    },
+    "status": {
+      "state": "rolled_back",
+      "stage": "",
+      "reason": "approval timed out",
+      "events": [
+        {
+          "stage": "dev",
+          "action": "bumped",
+          "detail": "v1 -\u003e v2"
+        },
+        {
+          "stage": "dev",
+          "action": "synced"
+        },
+        {
+          "stage": "dev",
+          "action": "healthy",
+          "detail": "Healthy"
+        },
+        {
+          "stage": "staging",
+          "action": "bumped",
+          "detail": "v1 -\u003e v2"
+        },
+        {
+          "stage": "staging",
+          "action": "synced"
+        },
+        {
+          "stage": "staging",
+          "action": "healthy",
+          "detail": "Healthy"
+        },
+        {
+          "stage": "prod",
+          "action": "waiting_approval"
+        },
+        {
+          "stage": "prod",
+          "action": "failed",
+          "detail": "approval timed out"
+        },
+        {
+          "stage": "staging",
+          "action": "rolled_back",
+          "detail": "tag v1"
+        },
+        {
+          "stage": "dev",
+          "action": "rolled_back",
+          "detail": "tag v1"
+        }
+      ]
+    }
+  }
+]

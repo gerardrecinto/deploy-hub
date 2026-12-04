@@ -1,0 +1,70 @@
+name: ci
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.23'}
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test ./... -race -count=1   # includes e2e against a real Temporal dev server
+
+  web:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: web}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: web/package-lock.json}
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  recorded-data-is-current:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.23'}
+      - run: go run ./cmd/record
+      - run: git diff --exit-code web/public/data
+
+  deploy-files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: kustomize build each overlay
+        run: for s in dev staging prod; do kubectl kustomize deploy/overlays/$s > /dev/null; done
+      - run: helm lint charts/deploy-hub
+      - run: helm template t charts/deploy-hub > /dev/null
+      - uses: hashicorp/setup-terraform@v3
+        with: {terraform_version: '1.9.8'}
+      - run: terraform fmt -check
+        working-directory: terraform
+      - run: terraform init -backend=false -input=false && terraform validate
+        working-directory: terraform
+      - run: shellcheck scripts/*.sh
+
+  groovy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD":/w -w /w groovy:4.0-jdk17 groovy -cp src test/RolloutTest.groovy
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t deploy-hub:ci .
+      - name: image starts and refuses to run without Temporal
+        run: |
+          out=$(docker run --rm -e TEMPORAL_ADDR=127.0.0.1:1 deploy-hub:ci 2>&1 || true)
+          echo "$out" | tail -3
+          echo "$out" | grep -q "temporal"
