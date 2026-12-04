@@ -44,7 +44,6 @@ export function Timeline({ status, upto, onPick }: { status: Status; upto: numbe
 
 function Replay({ s }: { s: Scenario }) {
   const [n, setN] = useState(0)
-  useEffect(() => setN(0), [s.name])
   const lanes = useMemo(() => replay(s.status.events, n), [s, n])
   const total = s.status.events.length
   return (
@@ -147,7 +146,7 @@ export function App() {
               <button key={s.name} className={i === pick ? 'on' : ''} onClick={() => setPick(i)}>{s.title}</button>
             ))}
           </nav>
-          <Replay s={all[pick]} />
+          <Replay key={all[pick].name} s={all[pick]} />
         </>
       )}
       <footer>
